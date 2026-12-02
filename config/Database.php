@@ -18,4 +18,8 @@ class Database {
             die ("Koneksi Database Gagal : " . $e->getMessage());
         }   
     }
+
+    public function getConnection(): PDO {
+        return $this->pdo;
+    }
 }

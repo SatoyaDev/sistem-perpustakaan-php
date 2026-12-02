@@ -1,5 +1,7 @@
 <?php
+require_once 'auth.php';
 require_once 'models/Buku.php';
+wajibLogin();
 
 $bukuModel = new Buku();
 $errors = [];

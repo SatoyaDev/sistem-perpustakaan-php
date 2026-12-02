@@ -13,11 +13,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Perpustakaan - UTS Backend</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body class="bg-body-tertiary">
 
 <div class="container py-4">
-    <h2 class="mb-4 text-center">📚 Sistem Pengelolaan Buku Perpustakaan</h2>
+    <!-- Header & Info User / Logout -->
+    <div class="card p-3 mb-4 shadow-sm border-0 bg-body-secondary">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="mb-1 text-primary fw-bold">📚 Sistem Pengelolaan Buku</h3>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-body-secondary small">Selamat datang,</span>
+                    <strong class="text-body-emphasis"><?= htmlspecialchars($_SESSION['user'] ?? 'Pengguna', ENT_QUOTES, 'UTF-8') ?></strong>
+                    <span class="badge bg-primary text-uppercase ms-1">
+                        <?= htmlspecialchars($_SESSION['role'] ?? 'anggota', ENT_QUOTES, 'UTF-8') ?>
+                    </span>
+                </div>
+            </div>
+            <div>
+                <a href="logout.php" class="btn btn-outline-danger btn-sm px-3">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
 
     <!-- Alert Box Pesan Error Validasi -->
     <?php if (!empty($errors)): ?>
@@ -34,6 +54,7 @@
 
     <div class="row g-4">
         <!-- Form Tambah Buku -->
+        <?php if (in_array($_SESSION['role'] ?? '', ['admin', 'petugas'], true)): ?>
         <div class="col-md-4">
             <div class="card shadow-sm">
                 <div class="card-header bg-primary text-white">
@@ -81,9 +102,10 @@
                 </div>
             </div>
         </div>
+        <?php endif; ?>
 
         <!-- Tabel Daftar Buku & Feature Search -->
-        <div class="col-md-8">
+        <div class="<?= in_array($_SESSION['role'] ?? '', ['admin', 'petugas'], true) ? 'col-md-8' : 'col-md-12' ?>">
             <div class="card shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0">Daftar Buku</h5>
@@ -132,11 +154,20 @@
                                             </td>
                                             <td><span class="badge bg-secondary"><?= htmlspecialchars($b['kategori'], ENT_QUOTES, 'UTF-8') ?></span></td>
                                             <td>
-                                                <!-- Tombol Edit -->
-                                                <a href="edit.php?id=<?= (int)$b['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
+                                               <!-- Tombol Edit: Khusus Admin dan Petugas -->
+                                                <?php if (in_array($_SESSION['role'] ?? '', ['admin', 'petugas'], true)): ?>
+                                                    <a href="edit.php?id=<?= (int)$b['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
+                                                <?php endif; ?>
     
-                                                <!-- Tombol Hapus -->
-                                                <a href="delete.php?id=<?= (int)$b['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Apakah Anda yakin ingin menghapus buku ini?')">Hapus</a>
+                                                <!-- Tombol Hapus: Khusus Admin -->
+                                                <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+                                                    <a href="delete.php?id=<?= (int)$b['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Apakah Anda yakin ingin menghapus buku ini?')">Hapus</a>
+                                                <?php endif; ?>
+
+                                                <!-- Jika role Anggota (tidak punya akses keduanya) -->
+                                                <?php if (($_SESSION['role'] ?? '') === 'anggota'): ?>
+                                                    <span class="text-muted small"><i>Hanya Lihat</i></span>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

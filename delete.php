@@ -1,5 +1,7 @@
 <?php
+require_once 'auth.php';
 require_once 'models/Buku.php';
+wajibRole(['admin']);
 
 $id = (int) ($_GET['id'] ?? 0);
 
