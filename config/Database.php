@@ -6,7 +6,7 @@ class Database {
         $host = 'localhost';
         $db = 'db_perpustakaan';
         $user = 'root';
-        $pass = 'paramajagocoding90';
+        $pass = '';
 
         try {
             $this->pdo = new PDO ("mysql:host=$host; dbname=$db; charset=utf8mb4", $user, $pass, [
